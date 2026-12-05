@@ -1,0 +1,5 @@
+{
+  "name": "AHIHI CS",
+  "description": "3D Tactical Multiplayer FPS (Three.js + WebSocket + Node.js) with 32 maps, Bot AI, Bomb Defusal, TDM, and Gun Game.",
+  "requestFramePermissions": []
+}

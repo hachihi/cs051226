@@ -70,6 +70,7 @@ function start(port = C.PORT, opts = {}) {
   } else {
     const clientRoot = path.resolve(__dirname, '..', 'client');
     ensureClientBundle(clientRoot);
+    app.use('/assets/maps', express.static(path.join(__dirname, 'src', 'maps')));
     app.use('/dist', express.static(path.join(clientRoot, 'dist')));
     app.use('/assets', express.static(path.join(clientRoot, 'assets')));
     app.get('/style.css', (_req, res) => res.sendFile(path.join(clientRoot, 'style.css')));

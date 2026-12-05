@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AHIHI CS</title>
+  <meta name="description" content="3D Tactical Multiplayer FPS (Three.js + WebSocket + Node.js) with 32 maps, Bot AI, Bomb Defusal, TDM, and Gun Game." />
+  <meta property="og:title" content="AHIHI CS" />
+  <meta property="og:description" content="3D Tactical Multiplayer FPS (Three.js + WebSocket + Node.js) with 32 maps, Bot AI, Bomb Defusal, TDM, and Gun Game." />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="toast-wrap"></div>
+
+  <!-- MENU CHÍNH -->
+  <div id="menu-screen" class="screen active">
+    <div class="menu-shell">
+      <header class="menu-header">
+        <div class="brand">
+          <div class="brand-mark">A</div>
+          <div>
+            <h1>AHIHI CS</h1>
+            <p class="subtitle">Tactical 3D FPS · 32 Bản đồ · Bot AI 2.5D · Multiplayer WebSocket</p>
+          </div>
+        </div>
+        <div class="profile-pill" id="menu-profile-card">
+          <div class="profile-lvl">LV <span id="prof-level">1</span></div>
+          <div class="profile-meta">
+            <div id="prof-name-display" class="prof-name">Chiến binh</div>
+            <div id="prof-stats-line" class="prof-stats">0 trận · 0 thắng · K/D 0.00</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="menu-grid">
+        <section class="panel">
+          <h2>Danh tính & Chơi nhanh (Bot)</h2>
+          <label class="field">
+            <span>Tên nhân vật (2–14 ký tự)</span>
+            <input id="input-name" type="text" maxlength="14" value="Chiến binh" placeholder="Nhập tên..." />
+          </label>
+
+          <div class="row-2">
+            <label class="field">
+              <span>Chế độ chơi</span>
+              <select id="quick-mode">
+                <option value="competitive">Đặt bom 5v5 (Competitive)</option>
+                <option value="casual">Thư giãn (Casual)</option>
+                <option value="tdm">Đấu đội (Team Deathmatch)</option>
+                <option value="gungame">Nâng cấp súng (Gun Game)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Bản đồ</span>
+              <select id="quick-map">
+                <option value="pho_cong_nghe">1. Phố công nghệ HCH</option>
+                <option value="warehouse">32. Nhà kho</option>
+                <option value="mansion">Biệt thự (Mansion)</option>
+                <option value="saigon">Sài Gòn</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="quick-buttons">
+            <button id="btn-play-1v1" class="btn btn-primary">Vào ngay 1v1 (Bot)</button>
+            <button id="btn-play-5v5" class="btn btn-accent">Vào ngay 5v5 (Bot)</button>
+            <button id="btn-play-solo" class="btn">Tự do (0 Bot)</button>
+          </div>
+
+          <hr class="sep" />
+
+          <h2>Phòng Multiplayer</h2>
+          <div class="row-2">
+            <input id="input-create-pw" type="password" maxlength="24" placeholder="Mật khẩu phòng (tuỳ chọn)" />
+            <button id="btn-create-room" class="btn btn-primary">Tạo phòng mới</button>
+          </div>
+          <div class="row-3">
+            <input id="input-pin" type="text" maxlength="4" placeholder="Mã PIN (4 số)" />
+            <input id="input-join-pw" type="password" maxlength="24" placeholder="Mật khẩu (nếu có)" />
+            <button id="btn-join-pin" class="btn">Vào bằng PIN</button>
+          </div>
+          <button id="btn-quick-match" class="btn btn-ghost full-w">Ghép trận công khai (Quick Match)</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Phòng đang mở</h2>
+            <button id="btn-refresh-rooms" class="btn btn-sm">Làm mới</button>
+          </div>
+          <div id="rooms-list" class="rooms-list">
+            <div class="empty-hint">Chưa có phòng công khai nào. Hãy tạo phòng hoặc bấm Chơi nhanh!</div>
+          </div>
+
+          <div class="controls-summary">
+            <h3>Điều khiển cơ bản</h3>
+            <div class="key-grid">
+              <span><b>WASD</b> Di chuyển</span>
+              <span><b>Chuột</b> Ngắm · <b>LMB</b> Bắn</span>
+              <span><b>RMB</b> Ống ngắm / ADS</span>
+              <span><b>Space / Ctrl</b> Nhảy / Ngồi</span>
+              <span><b>Shift</b> Đi chậm</span>
+              <span><b>R</b> Thay đạn · <b>B</b> Mua đồ</span>
+              <span><b>1 2 3</b> Đổi súng / Dao</span>
+              <span><b>G / H</b> Lựu đạn / Bom khói</span>
+              <span><b>E</b> Cửa / Thang / Đặt-Gỡ C4</span>
+              <span><b>T</b> Đèn phòng · <b>F</b> Đèn pin</span>
+              <span><b>Tab</b> Bảng điểm · <b>F3</b> FPS</span>
+              <span><b>Esc</b> Thoát / Tạm dừng</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHÒNG CHỜ (LOBBY) -->
+  <div id="lobby-screen" class="screen">
+    <div class="lobby-shell">
+      <header class="lobby-header">
+        <div>
+          <div class="pin-badge">MÃ PHÒNG: <span id="lobby-pin">----</span></div>
+          <span id="lobby-map-label" class="lobby-sub">Đang tải...</span>
+        </div>
+        <div class="lobby-actions">
+          <button id="btn-ready" class="btn btn-primary">Sẵn sàng</button>
+          <button id="btn-start-match" class="btn btn-accent hidden">Bắt đầu trận</button>
+          <button id="btn-leave-lobby" class="btn btn-danger">Rời phòng</button>
+        </div>
+      </header>
+
+      <div class="lobby-grid">
+        <div class="panel team-panel team-a">
+          <div class="panel-head">
+            <h2>PHE A — TẤN CÔNG (T)</h2>
+            <button id="btn-join-a" class="btn btn-sm">Vào phe A</button>
+          </div>
+          <div id="team-a-list" class="roster-list"></div>
+          <div id="host-bot-a" class="bot-controls hidden">
+            <select id="bot-lvl-a">
+              <option value="1">Bot Dở (1)</option>
+              <option value="2" selected>Bot Thường (2)</option>
+              <option value="3">Bot Khá (3)</option>
+              <option value="4">Bot Giỏi (4)</option>
+              <option value="5">Bot Xuất sắc (5)</option>
+            </select>
+            <button id="btn-add-bot-a" class="btn btn-sm">+ Thêm Bot A</button>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h2>Tuỳ chọn trận đấu</h2>
+          <label class="field">
+            <span>Bản đồ (<span id="map-count">32</span> map)</span>
+            <select id="lobby-map"></select>
+          </label>
+          <div class="row-2">
+            <label class="field">
+              <span>Chế độ</span>
+              <select id="lobby-mode">
+                <option value="competitive">Đặt bom (Comp)</option>
+                <option value="casual">Thư giãn (Casual)</option>
+                <option value="tdm">Đấu đội (TDM)</option>
+                <option value="gungame">Gun Game</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Số vòng thắng</span>
+              <input id="lobby-rounds" type="number" min="3" max="16" value="8" />
+            </label>
+          </div>
+          <div class="row-2">
+            <label class="field">
+              <span>Thời gian vòng (giây)</span>
+              <input id="lobby-roundsec" type="number" min="60" max="600" value="180" />
+            </label>
+            <label class="field checkbox-field">
+              <input id="lobby-economy" type="checkbox" checked />
+              <span>Dùng tiền mua đồ</span>
+            </label>
+          </div>
+          <div id="host-extra-btns" class="row-2 hidden">
+            <button id="btn-balance" class="btn btn-sm">Cân bằng 2 đội</button>
+            <button id="btn-apply-settings" class="btn btn-sm btn-primary">Áp dụng cài đặt</button>
+          </div>
+          <button id="btn-vote-map" class="btn btn-sm full-w">Bỏ phiếu đổi bản đồ này</button>
+          <div id="lobby-map-desc" class="map-desc"></div>
+        </div>
+
+        <div class="panel team-panel team-b">
+          <div class="panel-head">
+            <h2>PHE B — PHÒNG THỦ (CT)</h2>
+            <button id="btn-join-b" class="btn btn-sm">Vào phe B</button>
+          </div>
+          <div id="team-b-list" class="roster-list"></div>
+          <div id="host-bot-b" class="bot-controls hidden">
+            <select id="bot-lvl-b">
+              <option value="1">Bot Dở (1)</option>
+              <option value="2" selected>Bot Thường (2)</option>
+              <option value="3">Bot Khá (3)</option>
+              <option value="4">Bot Giỏi (4)</option>
+              <option value="5">Bot Xuất sắc (5)</option>
+            </select>
+            <button id="btn-add-bot-b" class="btn btn-sm">+ Thêm Bot B</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH CHƠI 3D -->
+  <div id="game-screen" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="damage-vignette"></div>
+    <div id="scope-overlay" class="hidden">
+      <div class="scope-ring">
+        <div class="scope-h"></div>
+        <div class="scope-v"></div>
+        <div class="scope-dot"></div>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="hud-top-left">
+        <canvas id="radar-canvas" width="176" height="176"></canvas>
+        <div id="zone-label" class="zone-label"></div>
+      </div>
+
+      <div class="hud-top-center">
+        <div class="score-bar">
+          <div class="score-team team-a-bg">
+            <span class="team-tag">T</span>
+            <span id="hud-score-a" class="score-num">0</span>
+          </div>
+          <div class="round-clock">
+            <div id="hud-timer" class="timer-val">03:00</div>
+            <div id="hud-phase" class="phase-val">VÒNG 1</div>
+          </div>
+          <div class="score-team team-b-bg">
+            <span id="hud-score-b" class="score-num">0</span>
+            <span class="team-tag">CT</span>
+          </div>
+        </div>
+        <div id="hud-bomb-banner" class="bomb-banner hidden">C4 ĐÃ ĐẶT · KHU <span id="hud-bomb-site">A</span></div>
+      </div>
+
+      <div id="kill-feed" class="kill-feed"></div>
+
+      <div id="crosshair">
+        <div class="ch-line ch-top"></div>
+        <div class="ch-line ch-bot"></div>
+        <div class="ch-line ch-left"></div>
+        <div class="ch-line ch-right"></div>
+        <div class="ch-dot"></div>
+      </div>
+      <div id="hitmarker" class="hidden"></div>
+
+      <div id="center-banner" class="center-banner hidden">
+        <div id="banner-title" class="banner-title"></div>
+        <div id="banner-sub" class="banner-sub"></div>
+      </div>
+
+      <div id="interact-prompt" class="interact-prompt hidden"></div>
+      <div id="bomb-progress-wrap" class="bomb-progress-wrap hidden">
+        <div id="bomb-progress-label">Đang đặt bom C4...</div>
+        <div class="progress-track"><div id="bomb-progress-fill"></div></div>
+      </div>
+
+      <div id="perf-overlay" class="perf-overlay hidden"></div>
+
+      <div id="click-to-play" class="click-to-play hidden">
+        <div class="ctp-box">
+          <h3>Nhấn vào màn hình để ngắm chuột</h3>
+          <p><b>WASD</b> di chuyển · <b>B</b> mua súng · <b>Esc</b> mở menu</p>
+        </div>
+      </div>
+
+      <div class="hud-bottom-left">
+        <div class="vital-box">
+          <span class="vital-label">HP</span>
+          <span id="hud-hp" class="vital-val">100</span>
+        </div>
+        <div class="vital-box">
+          <span class="vital-label">GIÁP</span>
+          <span id="hud-armor" class="vital-val">0</span>
+        </div>
+        <div class="vital-box money-box">
+          <span class="vital-label">$</span>
+          <span id="hud-money" class="vital-val">800</span>
+        </div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div class="weapon-info">
+          <div id="hud-weapon-name" class="weapon-name">SÚNG LỤC</div>
+          <div class="ammo-readout">
+            <span id="hud-mag">12</span><span class="ammo-slash"> / </span><span id="hud-res">48</span>
+          </div>
+          <div id="hud-reload-tag" class="reload-tag hidden">ĐANG THAY ĐẠN...</div>
+        </div>
+        <div class="gear-row">
+          <span id="hud-frag" class="gear-chip">G: Lựu đạn (0)</span>
+          <span id="hud-smoke" class="gear-chip">H: Khói (0)</span>
+          <span id="hud-c4" class="gear-chip c4-chip hidden">C4</span>
+          <span id="hud-kit" class="gear-chip kit-chip hidden">KIT</span>
+        </div>
+        <div id="hud-slots" class="slots-row"></div>
+      </div>
+    </div>
+
+    <!-- MENU MUA ĐỒ (B) -->
+    <div id="buy-modal" class="modal hidden">
+      <div class="modal-card buy-card">
+        <div class="modal-head">
+          <h2>CỬA HÀNG VŨ KHÍ (B)</h2>
+          <div class="buy-money">Tiền hiện có: <b id="buy-money-val">$800</b></div>
+          <button id="btn-close-buy" class="btn btn-sm">Đóng [B]</button>
+        </div>
+        <div id="buy-grid" class="buy-grid"></div>
+      </div>
+    </div>
+
+    <!-- BẢNG ĐIỂM (TAB) -->
+    <div id="scoreboard-modal" class="modal hidden">
+      <div class="modal-card sb-card">
+        <div class="modal-head">
+          <h2 id="sb-title">BẢNG ĐIỂM</h2>
+          <span id="sb-ping">Ping: 0 ms</span>
+        </div>
+        <div class="sb-cols">
+          <div>
+            <h3 class="team-a-text">PHE A (T) — <span id="sb-score-a">0</span></h3>
+            <table class="sb-table"><thead><tr><th>Tên</th><th>K</th><th>D</th><th>A</th><th>Ping</th></tr></thead><tbody id="sb-body-a"></tbody></table>
+          </div>
+          <div>
+            <h3 class="team-b-text">PHE B (CT) — <span id="sb-score-b">0</span></h3>
+            <table class="sb-table"><thead><tr><th>Tên</th><th>K</th><th>D</th><th>A</th><th>Ping</th></tr></thead><tbody id="sb-body-b"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- XÁC NHẬN THOÁT / TẠM DỪNG (ESC) -->
+    <div id="pause-modal" class="modal hidden">
+      <div class="modal-card pause-card">
+        <h2>TẠM DỪNG</h2>
+        <div class="pause-sens">
+          <label>Độ nhạy chuột: <span id="sens-val">1.0</span></label>
+          <input id="input-sens" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+        </div>
+        <p class="pause-ask">Bạn có muốn rời trận đấu về sảnh chính không?</p>
+        <div class="row-2">
+          <button id="btn-resume" class="btn btn-primary">Tiếp tục chơi (Không)</button>
+          <button id="btn-confirm-leave" class="btn btn-danger">Rời trận (Có)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/dist/bundle.js"></script>
+</body>
+</html>
