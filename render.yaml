@@ -1,0 +1,15 @@
+# Cấu hình Render Blueprint cho game server AHIHI CS.
+# Render đọc file này khi anh chọn: New + > Blueprint > chọn repo GitHub.
+services:
+  - type: web
+    name: ahihi-cs-server
+    runtime: node
+    plan: free
+    region: singapore # gần Việt Nam nhất, ping thấp nhất
+    buildCommand: npm install && node client/build.js --min
+    startCommand: node server/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20

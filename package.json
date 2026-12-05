@@ -1,0 +1,26 @@
+{
+  "name": "ahihi-cs",
+  "version": "0.11.0-alpha",
+  "description": "AHIHI CS - 3D Multiplayer FPS (Three.js + WebSocket)",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node client/build.js --min && node server/server.js",
+    "dev:local": "node client/build.js && node server/server.js",
+    "build": "node client/build.js --min",
+    "build:dev": "node client/build.js",
+    "build:exe": "node tools/build-single-exe.mjs",
+    "build:exe:win": "node tools/build-single-exe.mjs --win",
+    "build:exe:all": "node tools/build-single-exe.mjs --all",
+    "start": "node server/server.js",
+    "test": "cd server && npm test"
+  },
+  "dependencies": {
+    "esbuild": "^0.24.0",
+    "express": "^4.21.2",
+    "three": "^0.170.0",
+    "ws": "^8.18.0"
+  }
+}
