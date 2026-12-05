@@ -1,0 +1,18 @@
+{
+  "name": "ahihi-cs-server",
+  "version": "0.11.0-alpha",
+  "description": "Game server cho AHIHI CS (Node.js + WebSocket)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/economy.js && node test/maps.js && node test/bots.js && node test/scope.js && node test/smoke.js && node test/combat.js && node test/mansion-doors.js && node test/room-lights.js && node test/auto-knife.js && node test/remote-airborne.js && node test/phase2.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "Ngichi": {
+    "id": "Ngichi",
+    "name": "Người chơi",
+    "avatar": "tac-01",
+    "xp": 0,
+    "level": 1,
+    "matches": 0,
+    "wins": 0,
+    "losses": 0,
+    "kills": 0,
+    "deaths": 0,
+    "assists": 0,
+    "headshots": 0,
+    "shotsFired": 0,
+    "shotsHit": 0,
+    "damageDealt": 0,
+    "achievements": [],
+    "matchHistory": [],
+    "loadout": {
+      "operatorVariant": 0,
+      "weaponFinish": "default",
+      "favoriteWeapon": "rifle"
+    },
+    "updatedAt": 1796343425111
+  },
+  "Test": {
+    "id": "Test",
+    "name": "Test",
+    "avatar": "tac-01",
+    "xp": 0,
+    "level": 1,
+    "matches": 0,
+    "wins": 0,
+    "losses": 0,
+    "kills": 0,
+    "deaths": 0,
+    "assists": 0,
+    "headshots": 0,
+    "shotsFired": 0,
+    "shotsHit": 0,
+    "damageDealt": 0,
+    "achievements": [],
+    "matchHistory": [],
+    "loadout": {
+      "operatorVariant": 0,
+      "weaponFinish": "default",
+      "favoriteWeapon": "rifle"
+    },
+    "updatedAt": 1796343427844
+  }
+}
